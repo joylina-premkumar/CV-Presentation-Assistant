@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Your CV</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <h2>CV Assistant</h2>
+    <nav>
+        <a href="/">Home</a>
+    </nav>
+</header>
+
+<main class="form-container">
+
+    <h1>Create Your CV</h1>
+    <p class="form-intro">
+        Enter your details below to build your professional CV.
+    </p>
+
+    {% if errors %}
+        <div class="error-box">
+            <h3>Please correct the following:</h3>
+            <ul>
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {% if submitted %}
+        <div class="success-box">
+            Your CV information was collected successfully!
+            Check the terminal for the generated CV dictionary.
+        </div>
+    {% endif %}
+
+    <form action="/submit" method="POST">
+
+        <!-- PERSONAL DETAILS -->
+        <section class="form-section">
+            <h2>Personal Details</h2>
+
+            <label>Full Name *</label>
+            <input type="text" name="name" required>
+
+            <label>Email *</label>
+            <input type="email" name="email" required>
+
+            <label>Phone Number *</label>
+            <input type="tel" name="phone" required>
+
+            <label>Location</label>
+            <input type="text" name="location">
+
+            <label>LinkedIn Profile</label>
+            <input type="url" name="linkedin">
+
+            <label>GitHub Profile</label>
+            <input type="url" name="github">
+
+            <label>Professional Summary</label>
+            <textarea name="summary" rows="4"></textarea>
+        </section>
+
+
+        <!-- EDUCATION -->
+        <section class="form-section">
+            <h2>Education</h2>
+
+            <div id="education-container">
+
+                <div class="entry">
+                    <label>Degree / Qualification</label>
+                    <input type="text" name="education_degree">
+
+                    <label>Institution</label>
+                    <input type="text" name="education_institution">
+
+                    <label>Year</label>
+                    <input type="text" name="education_year">
+
+                    <button type="button" class="remove-button"
+                            onclick="removeEntry(this)">
+                        Remove
+                    </button>
+                </div>
+
+            </div>
+
+            <button type="button" class="add-button"
+                    onclick="addEntry('education-container', 'education')">
+                + Add Education
+            </button>
+        </section>
+
+
+        <!-- SKILLS -->
+        <section class="form-section">
+            <h2>Skills</h2>
+
+            <div id="skills-container">
+
+                <div class="entry">
+                    <label>Skill</label>
+                    <input type="text" name="skills">
+
+                    <button type="button" class="remove-button"
+                            onclick="removeEntry(this)">
+                        Remove
+                    </button>
+                </div>
+
+            </div>
+
+            <button type="button" class="add-button"
+                    onclick="addEntry('skills-container', 'skills')">
+                + Add Skill
+            </button>
+        </section>
+
+
+        <!-- PROJECTS -->
+        <section class="form-section">
+            <h2>Projects</h2>
+
+            <div id="projects-container">
+
+                <div class="entry">
+                    <label>Project Title</label>
+                    <input type="text" name="project_title">
+
+                    <label>Description</label>
+                    <textarea name="project_description"></textarea>
+
+                    <button type="button" class="remove-button"
+                            onclick="removeEntry(this)">
+                        Remove
+                    </button>
+                </div>
+
+            </div>
+
+            <button type="button" class="add-button"
+                    onclick="addEntry('projects-container', 'projects')">
+                + Add Project
+            </button>
+        </section>
+
+
+        <!-- ACHIEVEMENTS -->
+        <section class="form-section">
+            <h2>Achievements</h2>
+
+            <div id="achievements-container">
+
+                <div class="entry">
+                    <label>Achievement Title</label>
+                    <input type="text" name="achievement_title">
+
+                    <label>Description</label>
+                    <textarea name="achievement_description"></textarea>
+
+                    <button type="button" class="remove-button"
+                            onclick="removeEntry(this)">
+                        Remove
+                    </button>
+                </div>
+
+            </div>
+
+            <button type="button" class="add-button"
+                    onclick="addEntry('achievements-container', 'achievements')">
+                + Add Achievement
+            </button>
+        </section>
+
+
+        <!-- EXPERIENCE -->
+        <section class="form-section">
+            <h2>Experience</h2>
+
+            <div id="experience-container">
+
+                <div class="entry">
+                    <label>Role</label>
+                    <input type="text" name="experience_role">
+
+                    <label>Company / Organisation</label>
+                    <input type="text" name="experience_company">
+
+                    <label>Duration</label>
+                    <input type="text" name="experience_duration">
+
+                    <label>Description</label>
+                    <textarea name="experience_description"></textarea>
+
+                    <button type="button" class="remove-button"
+                            onclick="removeEntry(this)">
+                        Remove
+                    </button>
+                </div>
+
+            </div>
+
+            <button type="button" class="add-button"
+                    onclick="addEntry('experience-container', 'experience')">
+                + Add Experience
+            </button>
+        </section>
+
+
+        <button type="submit" class="submit-button">
+            Submit CV
+        </button>
+
+    </form>
+
+</main>
+
+
+<script>
+function addEntry(containerId, type) {
+
+    const container = document.getElementById(containerId);
+    const entry = document.createElement("div");
+
+    entry.className = "entry";
+
+    const fields = {
+
+        education: [
+            ["Degree / Qualification", "education_degree"],
+            ["Institution", "education_institution"],
+            ["Year", "education_year"]
+        ],
+
+        skills: [
+            ["Skill", "skills"]
+        ],
+
+        projects: [
+            ["Project Title", "project_title"],
+            ["Description", "project_description", "textarea"]
+        ],
+
+        achievements: [
+            ["Achievement Title", "achievement_title"],
+            ["Description", "achievement_description", "textarea"]
+        ],
+
+        experience: [
+            ["Role", "experience_role"],
+            ["Company / Organisation", "experience_company"],
+            ["Duration", "experience_duration"],
+            ["Description", "experience_description", "textarea"]
+        ]
+    };
+
+    fields[type].forEach(function(field) {
+
+        const label = document.createElement("label");
+        label.textContent = field[0];
+
+        const input = document.createElement(
+            field[2] === "textarea" ? "textarea" : "input"
+        );
+
+        if (input.tagName === "INPUT") {
+            input.type = "text";
+        }
+
+        input.name = field[1];
+
+        entry.appendChild(label);
+        entry.appendChild(input);
+
+    });
+
+    const removeButton = document.createElement("button");
+
+    removeButton.type = "button";
+    removeButton.className = "remove-button";
+    removeButton.textContent = "Remove";
+    removeButton.onclick = function() {
+        removeEntry(removeButton);
+    };
+
+    entry.appendChild(removeButton);
+    container.appendChild(entry);
+}
+
+
+function removeEntry(button) {
+
+    const container = button.closest(".entry").parentElement;
+
+    // Keep at least one row in each section.
+    if (container.querySelectorAll(".entry").length > 1) {
+        button.closest(".entry").remove();
+    } else {
+        button.closest(".entry").querySelectorAll("input, textarea")
+            .forEach(function(field) {
+                field.value = "";
+            });
+    }
+}
+</script>
+
+</body>
+</html>
