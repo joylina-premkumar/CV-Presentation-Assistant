@@ -1,0 +1,212 @@
+
+/* ================================
+   GENERAL PAGE STYLING
+================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f3f4fa;
+    color: #252b42;
+    line-height: 1.6;
+}
+
+.container {
+    width: 90%;
+    max-width: 1100px;
+    margin: 40px auto;
+}
+
+/* ================================
+   PAGE HEADER
+================================ */
+
+.page-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.page-header h1 {
+    font-size: 34px;
+    color: #252b55;
+    margin-bottom: 8px;
+}
+
+.page-header p {
+    color: #737b91;
+    font-size: 16px;
+}
+
+/* ================================
+   CANDIDATE INFORMATION
+================================ */
+
+.candidate-card {
+    background: linear-gradient(135deg, #343b80, #7254c9);
+    color: white;
+    padding: 28px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    box-shadow: 0 6px 18px rgba(40, 40, 100, 0.12);
+}
+
+.candidate-card h2 {
+    font-size: 25px;
+    margin-bottom: 5px;
+}
+
+.candidate-card p {
+    font-size: 15px;
+    opacity: 0.9;
+}
+
+/* ================================
+   CV SCORE CARD
+================================ */
+
+.score-card {
+    background: white;
+    text-align: center;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.score-card h2 {
+    color: #30365f;
+    margin-bottom: 15px;
+}
+
+.score {
+    font-size: 52px;
+    font-weight: bold;
+    color: #16a36a;
+    margin-bottom: 15px;
+}
+
+.score span {
+    font-size: 22px;
+    color: #9298a8;
+}
+
+.progress-container {
+    width: 100%;
+    height: 13px;
+    background: #e8eaf0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #16a36a, #45c78c);
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+.score-card p {
+    color: #737b91;
+    font-size: 14px;
+}
+
+/* ================================
+   RESULT CARDS
+================================ */
+
+.result-card {
+    background: white;
+    padding: 25px;
+    border-radius: 13px;
+    margin-bottom: 20px;
+    border-left: 5px solid #7055c8;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+.result-card h2 {
+    color: #30365f;
+    font-size: 21px;
+    margin-bottom: 15px;
+}
+
+.result-card p {
+    color: #626b80;
+    font-size: 15px;
+}
+
+.result-card ul {
+    padding-left: 22px;
+}
+
+.result-card li {
+    color: #555e73;
+    padding: 5px 0;
+    font-size: 15px;
+}
+
+.result-card li::marker {
+    color: #7055c8;
+}
+
+/* ================================
+   FOOTER
+================================ */
+
+footer {
+    text-align: center;
+    padding: 25px 10px;
+    color: #9298a8;
+    font-size: 14px;
+}
+
+/* ================================
+   RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 768px) {
+
+    .container {
+        width: 94%;
+        margin: 20px auto;
+    }
+
+    .page-header h1 {
+        font-size: 26px;
+    }
+
+    .candidate-card,
+    .score-card,
+    .result-card {
+        padding: 20px;
+    }
+
+    .score {
+        font-size: 42px;
+    }
+
+    .result-card h2 {
+        font-size: 19px;
+    }
+}
+
+/* Interactive result cards */
+
+.result-card {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.result-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 20px rgba(0, 0, 0, 0.08);
+}
+
+.result-card.active-card {
+    border-left-color: #16a36a;
+}
