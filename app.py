@@ -1,6 +1,7 @@
 
 from flask import Flask, render_template, request
 from backend.cv_data import build_cv
+from backend.pdf_generator import generate_cv_pdf
 
 app = Flask(__name__)
 
@@ -24,6 +25,17 @@ def submit():
             "form.html",
             errors=errors
         )
+        
+    selected_template = request.form.get(
+    "template_name",
+    "professional"
+    )
+
+    pdf_path = generate_cv_pdf(
+        cv,
+        template_name=selected_template,
+        output_path="generated_cv.pdf"
+    )
 
     # Temporary output for testing.
     print("\nCV DATA RECEIVED:")

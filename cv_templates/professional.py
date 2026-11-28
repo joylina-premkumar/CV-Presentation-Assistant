@@ -15,6 +15,12 @@ from reportlab.lib import colors
 def build_professional(cv):
 
     styles = getSampleStyleSheet()
+    
+    navy = colors.HexColor("#1E40AF")
+
+    styles["Title"].textColor = navy
+    styles["Heading2"].textColor = navy
+    styles["Heading3"].textColor = navy
 
     content = []
 
@@ -41,7 +47,7 @@ def build_professional(cv):
     contact = [
         personal.get("email", ""),
         personal.get("phone", ""),
-        personal.get("location", "")
+        personal.get("location", ""),
         personal.get("linkedin", ""),
         personal.get("github", "")
     ]
