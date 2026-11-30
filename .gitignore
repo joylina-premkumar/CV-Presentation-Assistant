@@ -226,3 +226,7 @@ __marimo__/
 # Generated test PDFs
 *_cv.pdf
 generated_cv.pdf
+
+# Environment variables
+.env
+.env.local
