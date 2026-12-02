@@ -1,3 +1,5 @@
+from xml.sax.saxutils import escape
+
 from reportlab.platypus import (
     Paragraph,
     Spacer,
@@ -5,8 +7,7 @@ from reportlab.platypus import (
 )
 
 from reportlab.lib.styles import (
-    getSampleStyleSheet,
-    ParagraphStyle
+    getSampleStyleSheet
 )
 
 from reportlab.lib import colors
@@ -30,7 +31,7 @@ def build_professional(cv):
     name = personal.get("name", "")
 
     content.append(
-        Paragraph(name, styles["Title"])
+        Paragraph(escape(name), styles["Title"])
     )
 
     # SUMMARY
@@ -40,7 +41,7 @@ def build_professional(cv):
         content.append(Spacer(1, 8))
 
         content.append(
-            Paragraph(summary, styles["Normal"])
+            Paragraph(escape(summary), styles["Normal"])
         )
 
     # CONTACT INFORMATION
@@ -58,7 +59,7 @@ def build_professional(cv):
         content.append(Spacer(1, 8))
 
         content.append(
-            Paragraph(" | ".join(contact), styles["Normal"])
+            Paragraph(escape(" | ".join(contact)), styles["Normal"])
         )
 
     # EDUCATION
@@ -78,21 +79,21 @@ def build_professional(cv):
         for item in education:
             content.append(
                 Paragraph(
-                    item.get("degree", ""),
+                    escape(item.get("degree", "")),
                     styles["Heading3"]
                 )
             )
 
             content.append(
                 Paragraph(
-                    item.get("institution", ""),
+                    escape(item.get("institution", "")),
                     styles["Normal"]
                 )
             )
 
             content.append(
                 Paragraph(
-                    item.get("year", ""),
+                    escape(item.get("year", "")),
                     styles["Normal"]
                 )
             )
@@ -109,7 +110,7 @@ def build_professional(cv):
 
         content.append(
             Paragraph(
-                " • ".join(skills),
+                escape(" • ".join(skills)),
                 styles["Normal"]
             )
         )
@@ -125,14 +126,14 @@ def build_professional(cv):
         for project in projects:
             content.append(
                 Paragraph(
-                    project.get("title", ""),
+                    escape(project.get("title", "")),
                     styles["Heading3"]
                 )
             )
 
             content.append(
                 Paragraph(
-                    project.get("description", ""),
+                    escape(project.get("description", "")),
                     styles["Normal"]
                 )
             )
@@ -161,13 +162,13 @@ def build_professional(cv):
             header_parts = [part for part in [role, company] if part]
             
             if header_parts:
-                content.append(Paragraph(" - ".join(header_parts), styles["Heading3"]))
+                content.append(Paragraph(escape(" - ".join(header_parts)), styles["Heading3"]))
             
             if duration:
-                content.append(Paragraph(duration, styles["Normal"]))
+                content.append(Paragraph(escape(duration), styles["Normal"]))
             
             if description:
-                content.append(Paragraph(description, styles["Normal"]))
+                content.append(Paragraph(escape(description), styles["Normal"]))
 
             content.append(Spacer(1, 8))
 
@@ -187,10 +188,10 @@ def build_professional(cv):
             description = achievement.get("description", "")
 
             if title:
-                content.append(Paragraph(title, styles["Heading3"]))
+                content.append(Paragraph(escape(title), styles["Heading3"]))
         
             if description:
-                content.append(Paragraph(description, styles["Normal"]))
+                content.append(Paragraph(escape(description), styles["Normal"]))
 
             content.append(Spacer(1, 8))
             

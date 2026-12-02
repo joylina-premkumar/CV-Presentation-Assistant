@@ -1,20 +1,20 @@
 import os
-from dotenv import load_dotenv
-from flask import Flask
-
-load_dotenv()
-
+from contextlib import suppress
 from pathlib import Path
+from secrets import token_hex
 from uuid import uuid4
 
-from flask import Flask, abort, render_template, request, send_from_directory, session, url_for
+from dotenv import load_dotenv
+from flask import Flask, abort, make_response, render_template, request, send_from_directory, session, url_for
 from werkzeug.utils import secure_filename
 
+from backend.cv_analyzer import DEFAULT_TARGET_ROLE, ROLE_SKILLS, analyze_cv
 from backend.cv_data import build_cv
 from backend.pdf_generator import generate_cv_pdf
 
+load_dotenv()
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "dev-fallback-key")
+app.secret_key = os.environ.get("SECRET_KEY") or token_hex(32)
 
 PDF_DIR = Path(app.instance_path) / "generated_pdfs"
 PDF_DIR.mkdir(parents=True, exist_ok=True)
@@ -34,30 +34,40 @@ def home():
 
 @app.route("/form")
 def form():
-    return render_template("form.html", template_options=TEMPLATE_OPTIONS)
+    return render_cv_form()
+
+
+def render_cv_form(errors=(), status=200):
+    response = make_response(render_template(
+        "form.html",
+        errors=errors,
+        fields=request.form,
+        template_options=TEMPLATE_OPTIONS,
+        target_roles=ROLE_SKILLS,
+        default_role=DEFAULT_TARGET_ROLE,
+    ), status)
+    response.cache_control.no_store = True
+    return response
 
 
 @app.route("/submit", methods=["POST"])
 def submit():
     cv, errors = build_cv(request.form)
     selected_template = request.form.get("template_name", "professional")
+    target_role = request.form.get("target_role", DEFAULT_TARGET_ROLE)
 
     if selected_template not in TEMPLATE_OPTIONS:
         errors.append("Please choose a valid CV template.")
 
-    if errors:
-        return render_template(
-            "form.html",
-            errors=errors,
-            template_options=TEMPLATE_OPTIONS,
-            selected_template=selected_template,
-        ), 400
+    if target_role not in ROLE_SKILLS:
+        errors.append("Please choose a valid target role.")
 
-    # Use a unique filename per submission so simultaneous users cannot overwrite
-    # each other's generated files.
+    if errors:
+        return render_cv_form(errors, 400)
+
     pdf_id = uuid4().hex
-    pdf_filename = secure_filename(f"{pdf_id}.pdf")
-    pdf_path = PDF_DIR / pdf_filename
+    pdf_path = PDF_DIR / f"{pdf_id}.pdf"
+    result = analyze_cv(cv, target_role)
 
     try:
         generate_cv_pdf(
@@ -65,48 +75,53 @@ def submit():
             template_name=selected_template,
             output_path=str(pdf_path),
         )
-    except (ValueError, RuntimeError) as exc:
-        app.logger.exception("PDF generation failed")
-        return render_template(
-            "form.html",
-            errors=[f"We couldn't generate the PDF. Please try again. ({exc})"],
-            template_options=TEMPLATE_OPTIONS,
-            selected_template=selected_template,
-        ), 500
+    except (OSError, ValueError, RuntimeError):
+        app.logger.error("PDF generation failed for the %s layout", selected_template)
+        with suppress(OSError):
+            pdf_path.unlink(missing_ok=True)
+        return render_cv_form(["We couldn't generate the PDF. Please try again."], 500)
 
     # Keep the ID in the signed session; all file access still goes through
     # routes that verify this session owns the generated PDF.
     session["cv_pdf_id"] = pdf_id
     session["cv_pdf_name"] = cv.get("personal", {}).get("name", "Your CV")
-    return render_template(
+    response = make_response(render_template(
         "preview.html",
+        cv=cv,
+        result=result,
         pdf_name=session["cv_pdf_name"],
         preview_url=url_for("preview_pdf", pdf_id=pdf_id),
         download_url=url_for("download_pdf", pdf_id=pdf_id),
         selected_template=TEMPLATE_OPTIONS[selected_template],
-    )
+    ))
+    response.cache_control.no_store = True
+    return response
 
 
 @app.route("/preview/<pdf_id>")
 def preview_pdf(pdf_id):
-    if session.get("cv_pdf_id") != pdf_id:
-        abort(404)
-    return send_from_directory(PDF_DIR, f"{pdf_id}.pdf", mimetype="application/pdf")
+    return serve_pdf(pdf_id)
 
 
 @app.route("/download/<pdf_id>")
 def download_pdf(pdf_id):
+    return serve_pdf(pdf_id, as_attachment=True)
+
+
+def serve_pdf(pdf_id, as_attachment=False):
     if session.get("cv_pdf_id") != pdf_id:
         abort(404)
-    filename = secure_filename(f"{session.get('cv_pdf_name', 'CV')}.pdf") or "CV.pdf"
-    return send_from_directory(
+    filename = secure_filename(session.get("cv_pdf_name", "")) or "CV"
+    response = send_from_directory(
         PDF_DIR,
         f"{pdf_id}.pdf",
         mimetype="application/pdf",
-        as_attachment=True,
-        download_name=filename,
+        as_attachment=as_attachment,
+        download_name=f"{filename}.pdf" if as_attachment else None,
     )
+    response.cache_control.no_store = True
+    return response
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run()

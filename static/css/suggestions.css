@@ -3,23 +3,10 @@
    GENERAL PAGE STYLING
 ================================ */
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: #f3f4fa;
+.analysis-dashboard {
     color: #252b42;
     line-height: 1.6;
-}
-
-.container {
-    width: 90%;
-    max-width: 1100px;
-    margin: 40px auto;
+    margin-top: 48px;
 }
 
 /* ================================
@@ -31,7 +18,7 @@ body {
     margin-bottom: 35px;
 }
 
-.page-header h1 {
+.page-header h2 {
     font-size: 34px;
     color: #252b55;
     margin-bottom: 8px;
@@ -155,28 +142,12 @@ body {
 }
 
 /* ================================
-   FOOTER
-================================ */
-
-footer {
-    text-align: center;
-    padding: 25px 10px;
-    color: #9298a8;
-    font-size: 14px;
-}
-
-/* ================================
    RESPONSIVE DESIGN
 ================================ */
 
 @media (max-width: 768px) {
 
-    .container {
-        width: 94%;
-        margin: 20px auto;
-    }
-
-    .page-header h1 {
+    .page-header h2 {
         font-size: 26px;
     }
 
@@ -193,20 +164,4 @@ footer {
     .result-card h2 {
         font-size: 19px;
     }
-}
-
-/* Interactive result cards */
-
-.result-card {
-    cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.result-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 7px 20px rgba(0, 0, 0, 0.08);
-}
-
-.result-card.active-card {
-    border-left-color: #16a36a;
 }

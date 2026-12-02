@@ -2,7 +2,7 @@
 
 A Flask web application for collecting CV details, analyzing CV content, choosing a layout, and generating a downloadable PDF. The PDF generator supports four layouts: **Professional**, **Modern**, **Minimalist**, and **ATS-friendly**.
 
-> This README describes the current repository structure. Some features are being developed on separate member branches; check the branch you have checked out before expecting every module to be present.
+The web workflow runs from the form through PDF preview and download, with CV analysis on the results page.
 
 ## Features
 
@@ -11,7 +11,7 @@ A Flask web application for collecting CV details, analyzing CV content, choosin
 - Choose one of four PDF templates.
 - Generate a PDF and preview it in the browser.
 - Download the generated PDF.
-- Analyze CV completeness and provide suggestions (where the analyzer is integrated).
+- Analyze CV completeness and provide suggestions for the selected target role.
 
 ## Requirements
 
@@ -56,9 +56,9 @@ From the repository root:
 python app.py
 ```
 
-Open the local address printed by Flask (normally `http://127.0.0.1:5000/`). Start at the home page, open the CV form, complete the required fields, choose a template, and submit. The app should display a PDF preview and a download button.
+Open the local address printed by Flask (normally `http://127.0.0.1:5000/`). Open the CV form, enter a name and email, select a PDF layout and target role, and generate the CV. The results page includes the PDF preview, download button, completeness score, and suggestions.
 
-For local development the app runs with Flask debug mode enabled. **Do not deploy with debug mode enabled.** Before deployment, set a strong secret key using an environment variable or deployment secret manager rather than a hard-coded value.
+Debug mode defaults to off. To enable it locally, set `FLASK_DEBUG=1`. The app generates a session key on startup unless `SECRET_KEY` is set. Use a stable secret from your deployment environment when running multiple workers or preserving sessions across restarts.
 
 ## PDF generation
 
@@ -102,7 +102,7 @@ The generator expects the dictionary returned by `backend.cv_data.build_cv(form)
 }
 ```
 
-The Flask integration saves generated PDFs in the instance data directory and serves them through preview/download routes. Keep generated files and personal CV data out of Git. The routes are intended for a development/demo workflow; a production deployment should also define file-retention/cleanup rules and appropriate privacy controls.
+The Flask integration saves generated PDFs in the instance data directory and serves the latest PDF through session-bound preview and download routes. Keep generated files and personal CV data out of Git. Define retention and cleanup rules before deploying with real CV data.
 
 ## Run the PDF generator test
 

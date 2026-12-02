@@ -298,6 +298,7 @@ def build_modern(cv):
     table = Table(
         data,
         colWidths=[160, 350],
+        splitInRow=1,
         hAlign="LEFT"
     )
 
