@@ -118,8 +118,6 @@ If `tests` is not configured as a Python package on your branch, use:
 PYTHONPATH=. python tests/test_pdf.py
 ```
 
-The resulting `*_cv.pdf` files are test artifacts: inspect them locally, but do not commit them.
-
 ## Project layout
 
 ```text
@@ -151,12 +149,8 @@ The resulting `*_cv.pdf` files are test artifacts: inspect them locally, but do 
 └── requirements.txt
 ```
 
-Files may be absent on a branch where that member's work has not yet been merged.
+## Team ownership
 
-## Team ownership (current plan)
-
-- **Member 1:** CV input/data structure and the Flask application/routes.
-- **Member 2:** CV analysis and suggestions.
-- **Member 3:** PDF generator, CV layouts, template selection and preview/download integration.
-
-Coordinate shared-file changes (especially `app.py`, `templates/form.html`, and `requirements.txt`) with the team before merging branches.
+- **Advita:** CV input/data structure and the Flask application/routes.
+- **Githesh:** CV analysis, suggestions and testing.
+- **Joylina:** PDF generator, CV layouts, template selection, preview/download integration, integrating all modules and testing.
