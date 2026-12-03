@@ -6,6 +6,32 @@ and generating improvement suggestions.
 """
 
 
+DEFAULT_TARGET_ROLE = "Python Developer"
+ROLE_SKILLS = {
+    "Python Developer": [
+        "Python", "SQL", "Django", "Flask", "Git", "REST API"
+    ],
+
+    "Web Developer": [
+        "HTML", "CSS", "JavaScript", "Bootstrap", "React", "Git"
+    ],
+
+    "Data Analyst": [
+        "Python", "SQL", "Excel", "Power BI", "Tableau", "Statistics"
+    ],
+
+    "Software Engineer": [
+        "Python", "Java", "Data Structures",
+        "Algorithms", "Git", "SQL"
+    ],
+
+    "UI/UX Designer": [
+        "Figma", "Adobe XD", "Wireframing",
+        "Prototyping", "User Research"
+    ]
+}
+
+
 def identify_missing_sections(cv):
     """
     Identify CV sections that are empty or missing.
@@ -196,31 +222,7 @@ def suggest_description_improvements(cv):
 
     return suggestions
 
-def get_role_specific_suggestions(cv, target_role="Python Developer"):
-
-    role_skills = {
-        "Python Developer": [
-            "Python", "SQL", "Django", "Flask", "Git", "REST API"
-        ],
-
-        "Web Developer": [
-            "HTML", "CSS", "JavaScript", "Bootstrap", "React", "Git"
-        ],
-
-        "Data Analyst": [
-            "Python", "SQL", "Excel", "Power BI", "Tableau", "Statistics"
-        ],
-
-        "Software Engineer": [
-            "Python", "Java", "Data Structures",
-            "Algorithms", "Git", "SQL"
-        ],
-
-        "UI/UX Designer": [
-            "Figma", "Adobe XD", "Wireframing",
-            "Prototyping", "User Research"
-        ]
-    }
+def get_role_specific_suggestions(cv, target_role=DEFAULT_TARGET_ROLE):
 
     role_suggestions = {
         "Python Developer":
@@ -246,7 +248,7 @@ def get_role_specific_suggestions(cv, target_role="Python Developer"):
 
     selected_role = target_role.strip()
 
-    if selected_role not in role_skills:
+    if selected_role not in ROLE_SKILLS:
         return {
             "selected_role": selected_role,
             "recommended_skills": [],
@@ -260,7 +262,7 @@ def get_role_specific_suggestions(cv, target_role="Python Developer"):
         if isinstance(skill, str)
     ]
 
-    recommended_skills = role_skills[selected_role]
+    recommended_skills = ROLE_SKILLS[selected_role]
 
     missing_skills = [
         skill for skill in recommended_skills
@@ -276,7 +278,7 @@ def get_role_specific_suggestions(cv, target_role="Python Developer"):
 
 
 
-def analyze_cv(cv, target_role="Python Developer"):
+def analyze_cv(cv, target_role=DEFAULT_TARGET_ROLE):
 
     # 1. Identify missing CV sections
     missing_sections = identify_missing_sections(cv)
