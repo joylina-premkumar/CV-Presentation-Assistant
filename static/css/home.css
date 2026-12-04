@@ -175,6 +175,28 @@ textarea {
     resize: vertical;
 }
 
+.summary-feedback {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid #e1e4ef;
+    border-radius: 8px;
+}
+
+.summary-feedback summary {
+    color: #394ba9;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.summary-feedback p {
+    margin-top: 8px;
+}
+
+.summary-feedback-result {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 .entry {
     background: #f7f8fc;
     padding: 18px;

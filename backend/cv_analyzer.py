@@ -5,8 +5,19 @@ Module for analyzing CV completeness
 and generating improvement suggestions.
 """
 
+import re
+
 
 DEFAULT_TARGET_ROLE = "Python Developer"
+MIN_DESCRIPTION_WORDS = 10
+SUMMARY_CLICHES = (
+    "team player",
+    "quick learner",
+    "hard worker",
+    "hardworking individual",
+    "results driven",
+    "self motivated individual",
+)
 ROLE_SKILLS = {
     "Python Developer": [
         "Python", "SQL", "Django", "Flask", "Git", "REST API"
@@ -177,8 +188,40 @@ def calculate_completeness_score(cv):
         score += 20 * total / len(experience)
 
     return round(score)
-def suggest_description_improvements(cv):
+
+
+def suggest_description_improvements(cv, target_role=DEFAULT_TARGET_ROLE):
     suggestions = []
+
+    summary = cv.get("personal", {}).get("summary", "")
+    words = re.findall(r"\w+", summary.casefold())
+    role = target_role.strip()
+    role_label = f"the {role} role" if role in ROLE_SKILLS else "your target role"
+    detail_prompts = (
+        "What did you build, analyze, design, or improve? "
+        "Which skills or tools did you use? Who benefited, or what changed?"
+    )
+
+    if not words:
+        suggestions.append(
+            f"Professional summary: Add a short introduction for {role_label}. "
+            f"Pick one project or experience to describe. {detail_prompts}"
+        )
+    elif len(words) < MIN_DESCRIPTION_WORDS:
+        suggestions.append(
+            f"Professional summary: Add more detail relevant to {role_label}. {detail_prompts}"
+        )
+    else:
+        normalized_summary = f" {' '.join(words)} "
+        cliche = next(
+            (phrase for phrase in SUMMARY_CLICHES if f" {phrase} " in normalized_summary),
+            None,
+        )
+        if cliche:
+            suggestions.append(
+                f"Professional summary: Back up “{cliche}” with a real example relevant "
+                f"to {role_label}. {detail_prompts}"
+            )
 
     # Check project descriptions
     for index, project in enumerate(cv.get("projects", [])):
@@ -189,7 +232,7 @@ def suggest_description_improvements(cv):
                 f"Project {index + 1}: Add a description explaining "
                 "what you built, which tools you used, and its purpose."
             )
-        elif len(description.split()) < 10:
+        elif len(description.split()) < MIN_DESCRIPTION_WORDS:
             suggestions.append(
                 f"Project {index + 1}: Expand your description. "
                 "Explain your contribution, tools used, and outcome."
@@ -214,7 +257,7 @@ def suggest_description_improvements(cv):
                 f"Experience {index + 1}: Describe your responsibilities "
                 "and contributions."
             )
-        elif len(description.split()) < 10:
+        elif len(description.split()) < MIN_DESCRIPTION_WORDS:
             suggestions.append(
                 f"Experience {index + 1}: Add more detail about your "
                 "responsibilities, tools, and results."
@@ -290,7 +333,7 @@ def analyze_cv(cv, target_role=DEFAULT_TARGET_ROLE):
     score = calculate_completeness_score(cv)
 
     # 4. Generate description improvement suggestions
-    description_suggestions = suggest_description_improvements(cv)
+    description_suggestions = suggest_description_improvements(cv, target_role)
 
     # 5. Generate role-specific suggestions
     role_result = get_role_specific_suggestions(cv, target_role)

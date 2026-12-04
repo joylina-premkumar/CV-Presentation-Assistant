@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create Your CV</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <script defer src="{{ url_for('static', filename='js/validation.js') }}"></script>
 </head>
 <body>
 
@@ -73,6 +74,30 @@
                 Professional Summary
                 <textarea name="summary" rows="4">{{ fields.get('summary', '') }}</textarea>
             </label>
+            <div class="summary-feedback" data-summary-draft hidden>
+                <button type="button" class="add-button" data-build-draft>Draft from my CV details</button>
+                <p class="summary-feedback-result" role="status" data-draft-result></p>
+                <button type="button" class="add-button" data-use-draft hidden>Use draft</button>
+            </div>
+            {% if ai_provider in ('ollama', 'openai') %}
+            <details class="summary-feedback" data-summary-feedback="{{ url_for('summary_feedback') }}"
+                     data-summary-limit="{{ max_summary_length }}" hidden>
+                <summary>AI feedback on your summary</summary>
+                {% if ai_provider == 'openai' %}
+                <p>This sends your summary and selected target role to OpenAI. Remove contact details
+                    from the summary first. Your key is used for this request and API charges may apply.</p>
+                <label>
+                    OpenAI API key
+                    <input type="password" autocomplete="off" maxlength="512" data-feedback-key>
+                </label>
+                {% else %}
+                <p>A local language model uses your summary and selected target role to suggest questions.
+                    Review the output before using it to edit your CV.</p>
+                {% endif %}
+                <button type="button" class="add-button" data-feedback-button>Get feedback</button>
+                <p class="summary-feedback-result" role="status" data-feedback-result></p>
+            </details>
+            {% endif %}
         </section>
 
         {{ entry_section('Education', 'Education', [
