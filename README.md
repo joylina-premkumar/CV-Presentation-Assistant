@@ -61,6 +61,22 @@ For a public deployment, the Flask host would need to run Ollama on the same mac
 
 Set `CV_AI_PROVIDER=openai` with `CV_AI_FEEDBACK=1` to use the existing OpenAI key-entry mode. Use an account you are authorized to use. This mode can incur API charges and requires outbound HTTPS access to `api.openai.com`. Use localhost or a trusted HTTPS deployment. The app uses the key for one request and clears the field when the request starts.
 
+## Deploy a free demo on Render
+
+Create a **Web Service** from the GitHub repository and select the **Python** runtime and **Free** instance type. Choose the branch containing the version you want to demo. Use `main` once the changes you want to show have been merged.
+
+| Setting | Value |
+| --- | --- |
+| Build command | `python -m pip install -r requirements.txt gunicorn==27.0.1` |
+| Start command | `gunicorn --no-control-socket --bind "0.0.0.0:$PORT" app:app` |
+| Environment variable | `CV_AI_FEEDBACK=0` |
+| Environment variable | `FLASK_DEBUG=0` |
+| Secret environment variable | `SECRET_KEY`, a strong random value generated and stored in Render |
+
+The hosted demo supports the CV form, built-in feedback, summary drafting, and PDF preview and download. Use synthetic CVs on the demo. Free Render instances can sleep, and files written to their local filesystem can disappear on a restart or redeploy. For live Qwen feedback, run the [local Ollama demo](#local-llm-demo-with-ollama).
+
+Set **Auto-Deploy** to **On Commit** to rebuild and redeploy when a commit is pushed or merged into the branch connected to the service. Local edits and pushes to other branches do not update the site. If auto-deploy is off, select **Manual Deploy → Deploy latest commit** after the fix reaches the connected branch. The site URL stays the same after a successful redeploy. [Render deploy settings](https://render.com/docs/deploys#automatic-deploys)
+
 ## Run the tests
 
 With the virtual environment active, run these commands from the repository root.
