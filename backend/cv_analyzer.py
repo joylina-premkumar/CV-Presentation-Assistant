@@ -62,7 +62,7 @@ def find_incomplete_information(cv):
     incomplete = []
 
     # Check personal information
-    personal_fields = ["name", "email", "phone"]
+    personal_fields = ["name", "email", "phone", "linkedin"]
 
     for field in personal_fields:
         if not cv.get("personal", {}).get(field):
