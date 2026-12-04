@@ -4,224 +4,282 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Create Your CV</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/home.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <script defer src="{{ url_for('static', filename='js/validation.js') }}"></script>
 </head>
-
 <body>
+
+{% macro entry_section(title, singular, columns) %}
+<section class="form-section" data-entry-section>
+    <h2>{{ title }}{% if title == 'Education' %} *{% endif %}</h2>
+
+    {% set row_count = columns | map(attribute=2) | map('length') | max %}
+
+    <div class="entry-list">
+        {% for index in range([1, row_count] | max) %}
+        <div class="entry">
+
+            {% for label, name, values, multiline in columns %}
+            <label>
+                {{ label }}{% if title == 'Education' %} *{% endif %}
+
+                {% if multiline %}
+                <textarea name="{{ name }}">{{ values[index] | default('') }}</textarea>
+
+                {% else %}
+                <input type="text"
+                       name="{{ name }}"
+                       value="{{ values[index] | default('') }}"
+                       {% if title == 'Education' %}required{% endif %}>
+                {% endif %}
+            </label>
+            {% endfor %}
+
+            <button type="button" class="remove-button"
+                    {% if title == 'Education' and loop.first %}disabled{% endif %}>
+                Remove
+            </button>
+
+        </div>
+        {% endfor %}
+    </div>
+
+    <button type="button" class="add-button">
+        + Add {{ singular }}
+    </button>
+</section>
+{% endmacro %}
+
 
 <header class="navbar">
     <h2>CV Assistant</h2>
     <nav>
-        <a href="/">Home</a>
+        <a href="{{ url_for('home') }}">Home</a>
     </nav>
 </header>
+
 
 <main class="form-container">
 
     <h1>Create Your CV</h1>
+
     <p class="form-intro">
-        Enter your details below to build your professional CV.
+        Enter your details to build your CV and get suggestions for your target role.
     </p>
 
     {% if errors %}
-        <div class="error-box">
-            <h3>Please correct the following:</h3>
-            <ul>
-                {% for error in errors %}
-                    <li>{{ error }}</li>
-                {% endfor %}
-            </ul>
-        </div>
+    <div class="error-box" role="alert">
+        <h2>Please correct the following</h2>
+
+        <ul>
+            {% for error in errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
     {% endif %}
 
-    {% if submitted %}
-        <div class="success-box">
-            Your CV information was collected successfully!
-            Check the terminal for the generated CV dictionary.
-        </div>
-    {% endif %}
 
-    <form action="/submit" method="POST">
+    <form action="{{ url_for('submit') }}" method="post">
 
-        <!-- PERSONAL DETAILS -->
         <section class="form-section">
+
             <h2>Personal Details</h2>
 
-            <label>Full Name *</label>
-            <input type="text" name="name" required>
+            {% for label, name, type, required in [
+                ('Full Name', 'name', 'text', true),
+                ('Email', 'email', 'email', true),
+                ('Phone Number', 'phone', 'tel', true),
+                ('Location', 'location', 'text', false),
+                ('LinkedIn Profile', 'linkedin', 'url', false),
+                ('GitHub Profile', 'github', 'url', false)
+            ] %}
 
-            <label>Email *</label>
-            <input type="email" name="email" required>
+            <label>
+                {{ label }}{% if required %} *{% endif %}
 
-            <label>Phone Number *</label>
-            <input type="tel" name="phone" required>
+                <input type="{{ type }}"
+                       name="{{ name }}"
+                       value="{{ fields.get(name, '') }}"
+                       {% if required %}required{% endif %}>
+            </label>
 
-            <label>Location</label>
-            <input type="text" name="location">
+            {% endfor %}
 
-            <label>LinkedIn Profile</label>
-            <input type="url" name="linkedin">
-
-            <label>GitHub Profile</label>
-            <input type="url" name="github">
-
-            <label>Professional Summary</label>
-            <textarea name="summary" rows="4"></textarea>
-        </section>
+            <label>
+                Professional Summary
+                <textarea name="summary" rows="4">{{ fields.get('summary', '') }}</textarea>
+            </label>
 
 
-        <!-- EDUCATION -->
-        <section class="form-section">
-            <h2>Education</h2>
+            <div class="summary-feedback" data-summary-draft hidden>
 
-            <div id="education-container">
+                <button type="button" class="add-button" data-build-draft>
+                    Draft from my CV details
+                </button>
 
-                <div class="entry">
-                    <label>Degree / Qualification</label>
-                    <input type="text" name="education_degree">
+                <p class="summary-feedback-result"
+                   role="status"
+                   data-draft-result>
+                </p>
 
-                    <label>Institution</label>
-                    <input type="text" name="education_institution">
-
-                    <label>Year</label>
-                    <input type="text" name="education_year">
-
-                    <button type="button" class="remove-button"
-                            onclick="removeEntry(this)">
-                        Remove
-                    </button>
-                </div>
+                <button type="button" class="add-button" data-use-draft hidden>
+                    Use draft
+                </button>
 
             </div>
 
-            <button type="button" class="add-button"
-                    onclick="addEntry('education-container', 'education')">
-                + Add Education
-            </button>
+
+            {% if ai_provider in ('ollama', 'openai') %}
+
+            <details class="summary-feedback"
+                     data-summary-feedback="{{ url_for('summary_feedback') }}"
+                     data-summary-limit="{{ max_summary_length }}"
+                     hidden>
+
+                <summary>AI feedback on your summary</summary>
+
+                {% if ai_provider == 'openai' %}
+
+                <p>
+                    This sends your summary and selected target role to OpenAI.
+                    Remove contact details from the summary first.
+                    Your key is used for this request and API charges may apply.
+                </p>
+
+                <label>
+                    OpenAI API key
+
+                    <input type="password"
+                           autocomplete="off"
+                           maxlength="512"
+                           data-feedback-key>
+                </label>
+
+                {% else %}
+
+                <p>
+                    A local language model uses your summary and selected target role
+                    to suggest questions. Review the output before using it to edit your CV.
+                </p>
+
+                {% endif %}
+
+                <button type="button" class="add-button" data-feedback-button>
+                    Get feedback
+                </button>
+
+                <p class="summary-feedback-result"
+                   role="status"
+                   data-feedback-result>
+                </p>
+
+            </details>
+
+            {% endif %}
+
         </section>
 
 
-        <!-- SKILLS -->
+        {{ entry_section('Education', 'Education', [
+            ('Degree / Qualification', 'education_degree',
+             fields.getlist('education_degree'), false),
+
+            ('Institution', 'education_institution',
+             fields.getlist('education_institution'), false),
+
+            ('Year', 'education_year',
+             fields.getlist('education_year'), false)
+        ]) }}
+
+
+        {{ entry_section('Skills', 'Skill', [
+            ('Skill', 'skills',
+             fields.getlist('skills'), false)
+        ]) }}
+
+
+        {{ entry_section('Projects', 'Project', [
+            ('Project Title', 'project_title',
+             fields.getlist('project_title'), false),
+
+            ('Description', 'project_description',
+             fields.getlist('project_description'), true)
+        ]) }}
+
+
+        {{ entry_section('Achievements', 'Achievement', [
+            ('Achievement Title', 'achievement_title',
+             fields.getlist('achievement_title'), false),
+
+            ('Description', 'achievement_description',
+             fields.getlist('achievement_description'), true)
+        ]) }}
+
+
+        {{ entry_section('Experience', 'Experience', [
+            ('Role', 'experience_role',
+             fields.getlist('experience_role'), false),
+
+            ('Company / Organisation', 'experience_company',
+             fields.getlist('experience_company'), false),
+
+            ('Duration', 'experience_duration',
+             fields.getlist('experience_duration'), false),
+
+            ('Description', 'experience_description',
+             fields.getlist('experience_description'), true)
+        ]) }}
+
+
         <section class="form-section">
-            <h2>Skills</h2>
 
-            <div id="skills-container">
+            <h2>CV Preferences</h2>
 
-                <div class="entry">
-                    <label>Skill</label>
-                    <input type="text" name="skills">
+            {% set selected_template = fields.get('template_name', 'professional') %}
+            {% set selected_role = fields.get('target_role', default_role) %}
 
-                    <button type="button" class="remove-button"
-                            onclick="removeEntry(this)">
-                        Remove
-                    </button>
-                </div>
+            <label>
+                PDF Layout
 
-            </div>
+                <select name="template_name">
 
-            <button type="button" class="add-button"
-                    onclick="addEntry('skills-container', 'skills')">
-                + Add Skill
-            </button>
-        </section>
+                    {% for value, label in template_options.items() %}
 
+                    <option value="{{ value }}"
+                            {% if value == selected_template %}selected{% endif %}>
+                        {{ label }}
+                    </option>
 
-        <!-- PROJECTS -->
-        <section class="form-section">
-            <h2>Projects</h2>
+                    {% endfor %}
 
-            <div id="projects-container">
-
-                <div class="entry">
-                    <label>Project Title</label>
-                    <input type="text" name="project_title">
-
-                    <label>Description</label>
-                    <textarea name="project_description"></textarea>
-
-                    <button type="button" class="remove-button"
-                            onclick="removeEntry(this)">
-                        Remove
-                    </button>
-                </div>
-
-            </div>
-
-            <button type="button" class="add-button"
-                    onclick="addEntry('projects-container', 'projects')">
-                + Add Project
-            </button>
-        </section>
+                </select>
+            </label>
 
 
-        <!-- ACHIEVEMENTS -->
-        <section class="form-section">
-            <h2>Achievements</h2>
+            <label>
+                Target Role
 
-            <div id="achievements-container">
+                <select name="target_role">
 
-                <div class="entry">
-                    <label>Achievement Title</label>
-                    <input type="text" name="achievement_title">
+                    {% for role in target_roles %}
 
-                    <label>Description</label>
-                    <textarea name="achievement_description"></textarea>
+                    <option value="{{ role }}"
+                            {% if role == selected_role %}selected{% endif %}>
+                        {{ role }}
+                    </option>
 
-                    <button type="button" class="remove-button"
-                            onclick="removeEntry(this)">
-                        Remove
-                    </button>
-                </div>
+                    {% endfor %}
 
-            </div>
+                </select>
+            </label>
 
-            <button type="button" class="add-button"
-                    onclick="addEntry('achievements-container', 'achievements')">
-                + Add Achievement
-            </button>
-        </section>
-
-
-        <!-- EXPERIENCE -->
-        <section class="form-section">
-            <h2>Experience</h2>
-
-            <div id="experience-container">
-
-                <div class="entry">
-                    <label>Role</label>
-                    <input type="text" name="experience_role">
-
-                    <label>Company / Organisation</label>
-                    <input type="text" name="experience_company">
-
-                    <label>Duration</label>
-                    <input type="text" name="experience_duration">
-
-                    <label>Description</label>
-                    <textarea name="experience_description"></textarea>
-
-                    <button type="button" class="remove-button"
-                            onclick="removeEntry(this)">
-                        Remove
-                    </button>
-                </div>
-
-            </div>
-
-            <button type="button" class="add-button"
-                    onclick="addEntry('experience-container', 'experience')">
-                + Add Experience
-            </button>
         </section>
 
 
         <button type="submit" class="submit-button">
-            Submit CV
+            Generate CV
         </button>
 
     </form>
@@ -230,91 +288,56 @@
 
 
 <script>
-function addEntry(containerId, type) {
 
-    const container = document.getElementById(containerId);
-    const entry = document.createElement("div");
+document.querySelectorAll("[data-entry-section]").forEach(section => {
 
-    entry.className = "entry";
+    const list = section.querySelector(".entry-list");
 
-    const fields = {
+    function clearFields(row) {
+        row.querySelectorAll("input, textarea").forEach(field => {
+            field.value = "";
+        });
+    }
 
-        education: [
-            ["Degree / Qualification", "education_degree"],
-            ["Institution", "education_institution"],
-            ["Year", "education_year"]
-        ],
+    section.querySelector(".add-button").addEventListener("click", () => {
 
-        skills: [
-            ["Skill", "skills"]
-        ],
+        const row = list.firstElementChild.cloneNode(true);
 
-        projects: [
-            ["Project Title", "project_title"],
-            ["Description", "project_description", "textarea"]
-        ],
+        row.querySelector(".remove-button").disabled = false;
 
-        achievements: [
-            ["Achievement Title", "achievement_title"],
-            ["Description", "achievement_description", "textarea"]
-        ],
+        clearFields(row);
 
-        experience: [
-            ["Role", "experience_role"],
-            ["Company / Organisation", "experience_company"],
-            ["Duration", "experience_duration"],
-            ["Description", "experience_description", "textarea"]
-        ]
-    };
+        list.append(row);
 
-    fields[type].forEach(function(field) {
-
-        const label = document.createElement("label");
-        label.textContent = field[0];
-
-        const input = document.createElement(
-            field[2] === "textarea" ? "textarea" : "input"
-        );
-
-        if (input.tagName === "INPUT") {
-            input.type = "text";
-        }
-
-        input.name = field[1];
-
-        entry.appendChild(label);
-        entry.appendChild(input);
+        row.querySelector("input, textarea").focus();
 
     });
 
-    const removeButton = document.createElement("button");
 
-    removeButton.type = "button";
-    removeButton.className = "remove-button";
-    removeButton.textContent = "Remove";
-    removeButton.onclick = function() {
-        removeEntry(removeButton);
-    };
+    list.addEventListener("click", event => {
 
-    entry.appendChild(removeButton);
-    container.appendChild(entry);
-}
+        if (!event.target.closest(".remove-button")) return;
 
+        const row = event.target.closest(".entry");
 
-function removeEntry(button) {
+        if (list.children.length > 1) {
 
-    const container = button.closest(".entry").parentElement;
+            row.remove();
 
-    // Keep at least one row in each section.
-    if (container.querySelectorAll(".entry").length > 1) {
-        button.closest(".entry").remove();
-    } else {
-        button.closest(".entry").querySelectorAll("input, textarea")
-            .forEach(function(field) {
-                field.value = "";
-            });
-    }
-}
+            section.querySelector(".add-button").focus();
+
+        } else {
+
+            clearFields(row);
+
+            row.querySelector("input, textarea").focus();
+
+        }
+
+    });
+
+});
+
 </script>
 
 </body>
