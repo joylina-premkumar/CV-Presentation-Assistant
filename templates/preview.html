@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preview your CV · CV Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/preview.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/suggestions.css') }}">
+  <script defer src="{{ url_for('static', filename='js/validation.js') }}"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}">CV Assistant</a>
+    <a class="back-link" href="{{ url_for('form') }}">Create another CV</a>
+  </header>
+  <main class="page">
+    <section class="heading">
+      <div>
+        <p class="eyebrow">YOUR CV IS READY</p>
+        <h1>{{ pdf_name|e }}</h1>
+        <p class="subtitle">{{ selected_template|e }}</p>
+      </div>
+      <div class="preview-actions">
+        <a class="back-link" href="#analysis">View CV analysis</a>
+        <a class="download-button" href="{{ download_url }}">Download PDF</a>
+      </div>
+    </section>
+    <section class="preview-card" aria-label="PDF preview">
+      <iframe src="{{ preview_url }}#toolbar=1&navpanes=0" title="Generated CV PDF preview">
+        <p>Your browser cannot display the preview. <a href="{{ download_url }}">Download the PDF</a>.</p>
+      </iframe>
+    </section>
+    <p class="help">If the preview does not appear in your browser, use the Download PDF button.</p>
+    {% include "suggestions.html" %}
+  </main>
+</body>
+</html>

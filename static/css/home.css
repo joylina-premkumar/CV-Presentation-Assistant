@@ -154,6 +154,7 @@ label {
 }
 
 input,
+select,
 textarea {
     width: 100%;
     padding: 11px;
@@ -164,6 +165,7 @@ textarea {
 }
 
 input:focus,
+select:focus,
 textarea:focus {
     outline: none;
     border-color: #596bd8;
@@ -171,6 +173,28 @@ textarea:focus {
 
 textarea {
     resize: vertical;
+}
+
+.summary-feedback {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid #e1e4ef;
+    border-radius: 8px;
+}
+
+.summary-feedback summary {
+    color: #394ba9;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.summary-feedback p {
+    margin-top: 8px;
+}
+
+.summary-feedback-result {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .entry {
@@ -208,21 +232,12 @@ textarea {
 
 /* MESSAGES */
 
-.error-box,
-.success-box {
+.error-box {
     padding: 15px 20px;
     border-radius: 7px;
     margin-bottom: 20px;
-}
-
-.error-box {
     background: #ffe8e8;
     color: #a32626;
-}
-
-.success-box {
-    background: #e4f6e9;
-    color: #216b38;
 }
 
 .error-box ul {

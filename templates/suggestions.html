@@ -1,0 +1,113 @@
+<section class="analysis-dashboard" id="analysis" aria-labelledby="analysis-title">
+
+    <!-- Page Header -->
+    <header class="page-header">
+        <h2 id="analysis-title">CV Analysis Dashboard</h2>
+        <p>Review your CV and discover opportunities to improve it.</p>
+    </header>
+
+    <!-- Candidate Information -->
+    <section class="candidate-card">
+        <h2>{{ cv.personal.name }}</h2>
+        <p>{{ result.selected_role }}</p>
+        <p>{{ cv.personal.email }}</p>
+    </section>
+
+    <!-- CV Score -->
+    <section class="score-card">
+        <h2>CV Completeness Score</h2>
+
+        <div class="score">
+            {{ result.score }}<span>/100</span>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar"
+                 style="width: {{ result.score }}%;">
+            </div>
+        </div>
+
+        <p>Your CV completeness score is {{ result.score }} out of 100.</p>
+    </section>
+
+    <!-- Missing Sections -->
+    <section class="result-card">
+        <h2>Missing CV Sections</h2>
+
+        {% if result.missing_sections %}
+            <ul>
+                {% for section in result.missing_sections %}
+                    <li>{{ section | title }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Great! No major sections are missing.</p>
+        {% endif %}
+    </section>
+
+    <!-- Incomplete Information -->
+    <section class="result-card">
+        <h2>Incomplete Information</h2>
+
+        {% if result.incomplete_information %}
+            <ul>
+                {% for item in result.incomplete_information %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No incomplete information found.</p>
+        {% endif %}
+    </section>
+
+    <!-- Description Improvements -->
+    <section class="result-card">
+        <h2>Description Improvements</h2>
+
+        {% if result.description_suggestions %}
+            <ul>
+                {% for suggestion in result.description_suggestions %}
+                    <li>{{ suggestion }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No description improvements flagged by the basic checks.</p>
+        {% endif %}
+    </section>
+
+    <!-- Recommended Skills -->
+    <section class="result-card">
+        <h2>Recommended Skills</h2>
+
+        {% if result.recommended_skills %}
+            <ul>
+                {% for skill in result.recommended_skills %}
+                    <li>{{ skill }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No recommendations available.</p>
+        {% endif %}
+    </section>
+
+    <!-- Skills to Learn -->
+    <section class="result-card">
+        <h2>Skills You Can Consider Learning</h2>
+
+        {% if result.missing_recommended_skills %}
+            <ul>
+                {% for skill in result.missing_recommended_skills %}
+                    <li>{{ skill }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>You already have all the listed recommended skills!</p>
+        {% endif %}
+    </section>
+
+    <!-- Role Suggestions -->
+    <section class="result-card">
+        <h2>Career Improvement Suggestions</h2>
+        <p>{{ result.role_suggestions }}</p>
+    </section>
+</section>
