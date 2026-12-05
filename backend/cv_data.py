@@ -78,7 +78,9 @@ def build_cv(form):
     ):
         errors.append("Enter a valid email address.")
 
-    if phone and not re.fullmatch(r"[0-9+\-\s()]{7,20}", phone):
+    if not phone:
+        errors.append("Phone number is required.")
+    elif not re.fullmatch(r"[0-9+\-\s()]{7,20}", phone):
         errors.append("Enter a valid phone number.")
 
     cv["personal"] = {
@@ -97,6 +99,9 @@ def build_cv(form):
         "education",
         ["degree", "institution", "year"]
     )
+
+    if not cv["education"]:
+        errors.append("At least one education entry is required.")
 
     # ---------------- SKILLS ----------------
 

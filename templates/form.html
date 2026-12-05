@@ -11,33 +11,53 @@
 
 {% macro entry_section(title, singular, columns) %}
 <section class="form-section" data-entry-section>
-    <h2>{{ title }}</h2>
+    <h2>{{ title }}{% if title == 'Education' %} *{% endif %}</h2>
+
     {% set row_count = columns | map(attribute=2) | map('length') | max %}
+
     <div class="entry-list">
         {% for index in range([1, row_count] | max) %}
         <div class="entry">
+
             {% for label, name, values, multiline in columns %}
             <label>
-                {{ label }}
+                {{ label }}{% if title == 'Education' %} *{% endif %}
+
                 {% if multiline %}
                 <textarea name="{{ name }}">{{ values[index] | default('') }}</textarea>
+
                 {% else %}
-                <input type="text" name="{{ name }}" value="{{ values[index] | default('') }}">
+                <input type="text"
+                       name="{{ name }}"
+                       value="{{ values[index] | default('') }}"
+                       {% if title == 'Education' %}required{% endif %}>
                 {% endif %}
             </label>
             {% endfor %}
-            <button type="button" class="remove-button">Remove</button>
+
+            <button type="button" class="remove-button"
+                    {% if title == 'Education' and loop.first %}disabled{% endif %}>
+                Remove
+            </button>
+
         </div>
         {% endfor %}
     </div>
-    <button type="button" class="add-button">+ Add {{ singular }}</button>
+
+    <button type="button" class="add-button">
+        + Add {{ singular }}
+    </button>
 </section>
 {% endmacro %}
 
+
 <header class="navbar">
     <h2>CV Assistant</h2>
-    <nav><a href="{{ url_for('home') }}">Home</a></nav>
+    <nav>
+        <a href="{{ url_for('home') }}">Home</a>
+    </nav>
 </header>
+
 
 <main class="form-container">
     <h1>Create Your CV</h1>
@@ -46,6 +66,7 @@
     {% if errors %}
     <div class="error-box" role="alert">
         <h2>Please correct the following</h2>
+
         <ul>
             {% for error in errors %}
             <li>{{ error }}</li>
@@ -56,48 +77,101 @@
 
     <form action="{{ url_for('submit') }}" method="post">
         <section class="form-section">
+
             <h2>Personal Details</h2>
+
             {% for label, name, type, required in [
                 ('Full Name', 'name', 'text', true),
                 ('Email', 'email', 'email', true),
-                ('Phone Number', 'phone', 'tel', false),
+                ('Phone Number', 'phone', 'tel', true),
                 ('Location', 'location', 'text', false),
                 ('LinkedIn Profile', 'linkedin', 'url', false),
                 ('GitHub Profile', 'github', 'url', false)
             ] %}
+
             <label>
                 {{ label }}{% if required %} *{% endif %}
-                <input type="{{ type }}" name="{{ name }}" value="{{ fields.get(name, '') }}"{% if required %} required{% endif %}>
+
+                <input type="{{ type }}"
+                       name="{{ name }}"
+                       value="{{ fields.get(name, '') }}"
+                       {% if required %}required{% endif %}>
             </label>
+
             {% endfor %}
+
             <label>
                 Professional Summary
                 <textarea name="summary" rows="4">{{ fields.get('summary', '') }}</textarea>
             </label>
+
+
             <div class="summary-feedback" data-summary-draft hidden>
-                <button type="button" class="add-button" data-build-draft>Draft from my CV details</button>
-                <p class="summary-feedback-result" role="status" data-draft-result></p>
-                <button type="button" class="add-button" data-use-draft hidden>Use draft</button>
+
+                <button type="button" class="add-button" data-build-draft>
+                    Draft from my CV details
+                </button>
+
+                <p class="summary-feedback-result"
+                   role="status"
+                   data-draft-result>
+                </p>
+
+                <button type="button" class="add-button" data-use-draft hidden>
+                    Use draft
+                </button>
+
             </div>
+
+
             {% if ai_provider in ('ollama', 'openai') %}
-            <details class="summary-feedback" data-summary-feedback="{{ url_for('summary_feedback') }}"
-                     data-summary-limit="{{ max_summary_length }}" hidden>
+
+            <details class="summary-feedback"
+                     data-summary-feedback="{{ url_for('summary_feedback') }}"
+                     data-summary-limit="{{ max_summary_length }}"
+                     hidden>
+
                 <summary>AI feedback on your summary</summary>
+
                 {% if ai_provider == 'openai' %}
-                <p>This sends your summary and selected target role to OpenAI. Remove contact details
-                    from the summary first. Your key is used for this request and API charges may apply.</p>
+
+                <p>
+                    This sends your summary and selected target role to OpenAI.
+                    Remove contact details from the summary first.
+                    Your key is used for this request and API charges may apply.
+                </p>
+
                 <label>
                     OpenAI API key
-                    <input type="password" autocomplete="off" maxlength="512" data-feedback-key>
+
+                    <input type="password"
+                           autocomplete="off"
+                           maxlength="512"
+                           data-feedback-key>
                 </label>
+
                 {% else %}
-                <p>A local language model uses your summary and selected target role to suggest questions.
-                    Review the output before using it to edit your CV.</p>
+
+                <p>
+                    A local language model uses your summary and selected target role
+                    to suggest questions. Review the output before using it to edit your CV.
+                </p>
+
                 {% endif %}
-                <button type="button" class="add-button" data-feedback-button>Get feedback</button>
-                <p class="summary-feedback-result" role="status" data-feedback-result></p>
+
+                <button type="button" class="add-button" data-feedback-button>
+                    Get feedback
+                </button>
+
+                <p class="summary-feedback-result"
+                   role="status"
+                   data-feedback-result>
+                </p>
+
             </details>
+
             {% endif %}
+
         </section>
 
         {{ entry_section('Education', 'Education', [
@@ -127,34 +201,113 @@
             ('Description', 'experience_description', fields.getlist('experience_description'), true)
         ]) }}
 
+        {{ entry_section('Education', 'Education', [
+            ('Degree / Qualification', 'education_degree',
+             fields.getlist('education_degree'), false),
+
+            ('Institution', 'education_institution',
+             fields.getlist('education_institution'), false),
+
+            ('Year', 'education_year',
+             fields.getlist('education_year'), false)
+        ]) }}
+
+
+        {{ entry_section('Skills', 'Skill', [
+            ('Skill', 'skills',
+             fields.getlist('skills'), false)
+        ]) }}
+
+
+        {{ entry_section('Projects', 'Project', [
+            ('Project Title', 'project_title',
+             fields.getlist('project_title'), false),
+
+            ('Description', 'project_description',
+             fields.getlist('project_description'), true)
+        ]) }}
+
+
+        {{ entry_section('Achievements', 'Achievement', [
+            ('Achievement Title', 'achievement_title',
+             fields.getlist('achievement_title'), false),
+
+            ('Description', 'achievement_description',
+             fields.getlist('achievement_description'), true)
+        ]) }}
+
+
+        {{ entry_section('Experience', 'Experience', [
+            ('Role', 'experience_role',
+             fields.getlist('experience_role'), false),
+
+            ('Company / Organisation', 'experience_company',
+             fields.getlist('experience_company'), false),
+
+            ('Duration', 'experience_duration',
+             fields.getlist('experience_duration'), false),
+
+            ('Description', 'experience_description',
+             fields.getlist('experience_description'), true)
+        ]) }}
+
+
         <section class="form-section">
+
             <h2>CV Preferences</h2>
+
             {% set selected_template = fields.get('template_name', 'professional') %}
             {% set selected_role = fields.get('target_role', default_role) %}
+
             <label>
                 PDF Layout
+
                 <select name="template_name">
+
                     {% for value, label in template_options.items() %}
-                    <option value="{{ value }}"{% if value == selected_template %} selected{% endif %}>{{ label }}</option>
+
+                    <option value="{{ value }}"
+                            {% if value == selected_template %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+
                     {% endfor %}
+
                 </select>
             </label>
+
+
             <label>
                 Target Role
+
                 <select name="target_role">
+
                     {% for role in target_roles %}
-                    <option value="{{ role }}"{% if role == selected_role %} selected{% endif %}>{{ role }}</option>
+
+                    <option value="{{ role }}"
+                            {% if role == selected_role %}selected{% endif %}>
+                        {{ role }}
+                    </option>
+
                     {% endfor %}
+
                 </select>
             </label>
+
         </section>
 
-        <button type="submit" class="submit-button">Generate CV</button>
+
+        <button type="submit" class="submit-button">
+            Generate CV
+        </button>
+
     </form>
 </main>
 
 <script>
+
 document.querySelectorAll("[data-entry-section]").forEach(section => {
+
     const list = section.querySelector(".entry-list");
 
     function clearFields(row) {
@@ -164,24 +317,44 @@ document.querySelectorAll("[data-entry-section]").forEach(section => {
     }
 
     section.querySelector(".add-button").addEventListener("click", () => {
+
         const row = list.firstElementChild.cloneNode(true);
+
+        row.querySelector(".remove-button").disabled = false;
+
         clearFields(row);
+
         list.append(row);
+
         row.querySelector("input, textarea").focus();
+
     });
 
+
     list.addEventListener("click", event => {
+
         if (!event.target.closest(".remove-button")) return;
+
         const row = event.target.closest(".entry");
+
         if (list.children.length > 1) {
+
             row.remove();
+
             section.querySelector(".add-button").focus();
+
         } else {
+
             clearFields(row);
+
             row.querySelector("input, textarea").focus();
+
         }
+
     });
+
 });
+
 </script>
 
 </body>
