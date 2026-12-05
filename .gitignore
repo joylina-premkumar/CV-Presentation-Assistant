@@ -226,4 +226,5 @@ __marimo__/
 
 # Generated test PDFs
 *_cv.pdf
-generated_cv.pdf
+*pdf
+*.pdf
