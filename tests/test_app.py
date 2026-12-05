@@ -23,6 +23,29 @@ def test_pages_render(app, path):
     assert response.mimetype == "text/html"
 
 
+@pytest.mark.parametrize("row_count", [1, 2])
+def test_repeatable_sections_render_once(app, row_count):
+    client = app.test_client()
+    repeatable_fields = (
+        "education_degree", "skills", "project_title", "achievement_title", "experience_role",
+    )
+    if row_count == 1:
+        response = client.get("/form")
+        assert response.status_code == 200
+    else:
+        response = client.post("/submit", data={
+            field: ["First entry", "Second entry"] for field in repeatable_fields
+        })
+        assert response.status_code == 400
+
+    assert response.data.count(b"data-entry-section>") == len(repeatable_fields)
+    for field in repeatable_fields:
+        assert response.data.count(f'name="{field}"'.encode()) == row_count
+    if row_count == 2:
+        for value in (b'value="First entry"', b'value="Second entry"'):
+            assert response.data.count(value) == len(repeatable_fields)
+
+
 def test_invalid_submission_preserves_fields_without_generating_pdf(app, tmp_path):
     response = app.test_client().post("/submit", data=MultiDict({
         "name": "Asha Kumar",

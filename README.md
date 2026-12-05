@@ -44,6 +44,10 @@ Under **View CV analysis**, the built-in summary checks flag blank or short summ
 
 Use **Draft from my CV details** under the summary field to get an editable starting point from details you've already entered. Drafting runs entirely in your browser and uses fixed wording around those details. Review the draft, then select **Use draft** to put it in the summary field.
 
+### Browser console troubleshooting
+
+If DevTools reports that a listener indicated an asynchronous response but the message channel closed, reload `/form` in a browser profile with extensions disabled. Chromium emits this message when an extension's messaging channel closes before its listener responds. If the message disappears, re-enable extensions one at a time to find the source. [Chromium extension messaging source](https://github.com/chromium/chromium/blob/main/extensions/browser/api/messaging/extension_message_port.cc)
+
 ## Optional AI feedback
 
 ### Local LLM demo with Ollama
